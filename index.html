@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Secundaria (Con Guardado)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+            padding-bottom: 180px; /* Espacio para el footer */
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        /* Botones de Gestión de Datos */
+        .data-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-data {
+            padding: 8px 15px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        
+        .btn-data:hover { background: #e2e8f0; }
+        .btn-reset { color: var(--danger); border-color: #fecaca; }
+        .btn-reset:hover { background: #fef2f2; }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #64748b;
+        }
+
+        input[type="number"], input[type="text"], select {
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .behavior-section {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        .add-btn {
+            display: block;
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .add-btn:hover {
+            background: #1d4ed8;
+        }
+
+        /* Footer Sticky */
+        .results-sticky {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            padding: 15px 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .result-box {
+            text-align: center;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .result-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text);
+            display: block;
+        }
+        
+        .result-rounded {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+            line-height: 1;
+        }
+
+        .rounding-info {
+            font-size: 0.7rem;
+            color: #ef4444;
+            display: block;
+            margin-top: 4px;
+        }
+        
+        .rounding-up { color: var(--success); }
+        .rounding-down { color: var(--danger); }
+        .rounding-std { color: var(--text); }
+
+        .help-text {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .results-sticky {
+                grid-template-columns: 1fr;
+                gap: 5px;
+                padding: 10px;
+            }
+            .result-box {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 5px 15px;
+            }
+            .result-value, .result-rounded {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora de Notas</h1>
+    
+    <!-- Controles de Datos -->
+    <div class="data-controls">
+        <button class="btn-data" onclick="downloadData()">💾 Guardar Copia</button>
+        <button class="btn-data" onclick="document.getElementById('file-input').click()">📂 Cargar Copia</button>
+        <button class="btn-data btn-reset" onclick="resetAll()">🗑️ Empezar de Cero</button>
+        <input type="file" id="file-input" style="display: none;" onchange="loadFromFile(this)">
+    </div>
+
+    <!-- Sección de Comportamiento -->
+    <div class="card behavior-section">
+        <div class="card-header">
+            <span class="card-title" style="color:var(--primary); font-weight:bold;">Conducta</span>
+        </div>
+        <p style="font-size: 0.9rem; margin-top:0; color: #64748b;">Los datos se guardan automáticamente en este navegador.</p>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Positivos 1ª</label>
+                <input type="number" id="pos1" min="0" value="0" step="0.1" oninput="calculate()">
+            </div>
+            <div class="form-group">
+                <label>Negativos 1ª</label>
+                <input type="number" id="neg1" min="0" value="0" step="0.1" oninput="calculate()">
+            </div>
+            
+            <div class="form-group">
+                <label>Positivos 2ª</label>
+                <input type="number" id="pos2" min="0" value="0" step="0.1" oninput="calculate()">
+            </div>
+            <div class="form-group">
+                <label>Negativos 2ª</label>
+                <input type="number" id="neg2" min="0" value="0" step="0.1" oninput="calculate()">
+            </div>
+
+            <div class="form-group">
+                <label>Positivos 3ª</label>
+                <input type="number" id="pos3" min="0" value="0" step="0.1" oninput="calculate()">
+            </div>
+            <div class="form-group">
+                <label>Negativos 3ª</label>
+                <input type="number" id="neg3" min="0" value="0" step="0.1" oninput="calculate()">
+            </div>
+        </div>
+    </div>
+
+    <div id="topics-container">
+        <!-- Aquí se generarán las tarjetas de los temas -->
+    </div>
+
+    <button class="add-btn" onclick="addTopic()">+ Añadir Nuevo Tema/Examen</button>
+</div>
+
+<!-- Footer Fijo con Resultados -->
+<div class="results-sticky">
+    <!-- 1ª Evaluación -->
+    <div class="result-box">
+        <span class="result-label">1ª Evaluación</span>
+        <div>
+            <span class="result-value" id="raw1">-</span>
+            <span class="result-rounded" id="final1">-</span>
+            <span class="rounding-info" id="info1"></span>
+        </div>
+    </div>
+    
+    <!-- 2ª Evaluación -->
+    <div class="result-box">
+        <span class="result-label">2ª Eval (Continua)</span>
+        <div>
+            <span class="result-value" id="raw2">-</span>
+            <span class="result-rounded" id="final2">-</span>
+            <span class="rounding-info" id="info2"></span>
+        </div>
+    </div>
+    
+    <!-- 3ª Evaluación -->
+    <div class="result-box">
+        <span class="result-label">3ª Eval (Final)</span>
+        <div>
+            <span class="result-value" id="raw3">-</span>
+            <span class="result-rounded" id="final3">-</span>
+            <span class="rounding-info" id="info3"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    let topicCount = 0;
+    const STORAGE_KEY = 'notasApp_v2_data';
+
+    // Estructura de un tema
+    function getTopicHTML(id, data = {}) {
+        // Valores por defecto si no se pasan datos
+        const title = data.title || '';
+        const evalVal = data.eval || 1;
+        const ini = data.ini || 0;
+        const nb = data.nb || 0;
+        const p1 = data.p1 || 0;
+        const p2 = data.p2 || 0;
+        const final = data.final || 0;
+        const arr = data.arr || 0;
+
+        return `
+        <div class="card" id="card-${id}" data-id="${id}">
+            <div class="card-header">
+                <div class="form-group" style="flex-grow: 1; margin-right: 15px;">
+                    <input type="text" id="title-${id}" placeholder="Nombre del Tema (ej: Tema 1)" value="${title}" style="font-weight:bold; width: 100%;" oninput="saveLocal()">
+                </div>
+                <select id="eval-${id}" onchange="calculate()" style="width: auto; margin-right: 10px;">
+                    <option value="1" ${evalVal == 1 ? 'selected' : ''}>1ª Eval</option>
+                    <option value="2" ${evalVal == 2 ? 'selected' : ''}>2ª Eval</option>
+                    <option value="3" ${evalVal == 3 ? 'selected' : ''}>3ª Eval</option>
+                </select>
+                <button class="btn-delete" onclick="removeTopic(${id})">X</button>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Ex. Inicial (Máx 1)</label>
+                    <input type="number" id="ini-${id}" min="0" max="1" step="0.01" value="${ini}" oninput="calculate()">
+                </div>
+                <div class="form-group">
+                    <label>Items Cuaderno (0-20)</label>
+                    <input type="number" id="nb-${id}" min="0" max="20" step="1" value="${nb}" oninput="calculate()">
+                    <span class="help-text">Si Ex.Ini < 1</span>
+                </div>
+                <div class="form-group">
+                    <label>Parcial 1 (Máx 1)</label>
+                    <input type="number" id="p1-${id}" min="0" max="1" step="0.01" value="${p1}" oninput="calculate()">
+                </div>
+                <div class="form-group">
+                    <label>Parcial 2 (Máx 1)</label>
+                    <input type="number" id="p2-${id}" min="0" max="1" step="0.01" value="${p2}" oninput="calculate()">
+                </div>
+                <div class="form-group">
+                    <label>Ex. Tema (Máx 7)</label>
+                    <input type="number" id="final-${id}" min="0" max="7" step="0.01" value="${final}" oninput="calculate()">
+                </div>
+                <div class="form-group">
+                    <label>Flechas</label>
+                    <input type="number" id="arr-${id}" min="0" step="0.5" value="${arr}" oninput="calculate()">
+                    <span class="help-text">Valen 0.25</span>
+                </div>
+            </div>
+            <div style="margin-top: 10px; text-align: right; font-weight: bold; color: var(--primary);">
+                Nota Tema: <span id="total-${id}">0.00</span>
+            </div>
+        </div>
+        `;
+    }
+
+    function addTopic(data = null) {
+        topicCount++;
+        const container = document.getElementById('topics-container');
+        const div = document.createElement('div');
+        div.innerHTML = getTopicHTML(topicCount, data || {});
+        container.appendChild(div);
+        if(!data) calculate(); // Solo calcula si es uno nuevo manual, si es carga masiva esperamos al final
+    }
+
+    function removeTopic(id) {
+        const card = document.getElementById(`card-${id}`);
+        card.remove();
+        calculate();
+    }
+
+    function getVal(id) {
+        const el = document.getElementById(id);
+        return el ? parseFloat(el.value) || 0 : 0;
+    }
+    
+    function getText(id) {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+    }
+
+    // --- LÓGICA DE ALMACENAMIENTO ---
+
+    function saveLocal() {
+        const state = getState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getState() {
+        // Recoger inputs generales
+        const state = {
+            pos1: getVal('pos1'), neg1: getVal('neg1'),
+            pos2: getVal('pos2'), neg2: getVal('neg2'),
+            pos3: getVal('pos3'), neg3: getVal('neg3'),
+            topics: []
+        };
+
+        // Recoger temas
+        const cards = document.querySelectorAll('.card[data-id]');
+        cards.forEach(card => {
+            const id = card.getAttribute('data-id');
+            state.topics.push({
+                title: getText(`title-${id}`),
+                eval: getVal(`eval-${id}`),
+                ini: getVal(`ini-${id}`),
+                nb: getVal(`nb-${id}`),
+                p1: getVal(`p1-${id}`),
+                p2: getVal(`p2-${id}`),
+                final: getVal(`final-${id}`),
+                arr: getVal(`arr-${id}`)
+            });
+        });
+        return state;
+    }
+
+    function loadState(state) {
+        if(!state) return;
+
+        // Cargar generales
+        document.getElementById('pos1').value = state.pos1 || 0;
+        document.getElementById('neg1').value = state.neg1 || 0;
+        document.getElementById('pos2').value = state.pos2 || 0;
+        document.getElementById('neg2').value = state.neg2 || 0;
+        document.getElementById('pos3').value = state.pos3 || 0;
+        document.getElementById('neg3').value = state.neg3 || 0;
+
+        // Cargar temas (Limpiar primero)
+        const container = document.getElementById('topics-container');
+        container.innerHTML = '';
+        topicCount = 0;
+
+        if (state.topics && state.topics.length > 0) {
+            state.topics.forEach(tData => {
+                addTopic(tData);
+            });
+        } else {
+            addTopic(); // Añadir uno vacio si no hay nada
+        }
+
+        calculate(false); // Calcular sin guardar de nuevo para evitar bucles
+    }
+
+    // Descargar JSON
+    function downloadData() {
+        const dataStr = JSON.stringify(getState());
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = "mis_notas_backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    // Cargar desde archivo
+    function loadFromFile(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const state = JSON.parse(e.target.result);
+                loadState(state);
+                alert("Datos cargados correctamente.");
+            } catch(err) {
+                alert("Error al leer el archivo.");
+            }
+        };
+        reader.readAsText(file);
+        input.value = ''; // Resetear input
+    }
+
+    function resetAll() {
+        if(confirm("¿Seguro que quieres borrar todos los datos?")) {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+    }
+
+    // --- LÓGICA DE CÁLCULO ---
+
+    function applyCustomRounding(score, avgPos, avgNeg) {
+        if (avgNeg > 0.001) { 
+            return { val: Math.floor(score), type: 'down', desc: 'Suelo (por Negativos)' };
+        }
+        else if (avgPos > 0.001) {
+            return { val: Math.ceil(score), type: 'up', desc: 'Techo (por Positivos)' };
+        }
+        else {
+            return { val: Math.round(score), type: 'std', desc: 'Redondeo Normal' };
+        }
+    }
+
+    function calculate(shouldSave = true) {
+        if(shouldSave) saveLocal();
+
+        const pos1 = getVal('pos1'); const neg1 = getVal('neg1');
+        const pos2 = getVal('pos2'); const neg2 = getVal('neg2');
+        const pos3 = getVal('pos3'); const neg3 = getVal('neg3');
+        
+        let topics = [];
+
+        const cards = document.querySelectorAll('.card[data-id]');
+        
+        cards.forEach(card => {
+            const id = card.getAttribute('data-id');
+            const evalNum = parseInt(document.getElementById(`eval-${id}`).value);
+            
+            const examIni = getVal(`ini-${id}`);
+            const notebookItems = getVal(`nb-${id}`);
+            const p1 = getVal(`p1-${id}`);
+            const p2 = getVal(`p2-${id}`);
+            const examFinal = getVal(`final-${id}`);
+            const arrows = getVal(`arr-${id}`);
+
+            // Cálculo Examen
+            let finalIni = examIni;
+            if (examIni < 1) {
+                const gap = 1 - examIni;
+                const notebookPercent = Math.min(notebookItems, 20) / 20;
+                finalIni = examIni + (gap * notebookPercent);
+                if(finalIni > 1) finalIni = 1;
+            }
+
+            const topicTotal = finalIni + p1 + p2 + examFinal;
+            const totalSpan = document.getElementById(`total-${id}`);
+            if(totalSpan) totalSpan.innerText = topicTotal.toFixed(2);
+
+            topics.push({ eval: evalNum, score: topicTotal, arrows: arrows });
+        });
+
+        // 1ª EVALUACIÓN
+        const res1 = calcEvalGrade(topics, 1, pos1, neg1, false);
+        displayResult('raw1', 'final1', 'info1', res1, pos1, neg1);
+
+        // 2ª EVALUACIÓN (Continua)
+        const avgPos2 = (pos1 + pos2) / 2;
+        const avgNeg2 = (neg1 + neg2) / 2;
+        const res2 = calcEvalGrade(topics, 2, avgPos2, avgNeg2, true);
+        displayResult('raw2', 'final2', 'info2', res2, avgPos2, avgNeg2);
+
+        // 3ª EVALUACIÓN (Continua)
+        const avgPos3 = (pos1 + pos2 + pos3) / 3;
+        const avgNeg3 = (neg1 + neg2 + neg3) / 3;
+        const res3 = calcEvalGrade(topics, 3, avgPos3, avgNeg3, true);
+        displayResult('raw3', 'final3', 'info3', res3, avgPos3, avgNeg3);
+    }
+
+    function calcEvalGrade(allTopics, targetEval, avgPos, avgNeg, isContinuous) {
+        let relevantTopics;
+        if (isContinuous) relevantTopics = allTopics.filter(t => t.eval <= targetEval);
+        else relevantTopics = allTopics.filter(t => t.eval === targetEval);
+
+        if (allTopics.length === 0) return null;
+
+        let sumScores = relevantTopics.reduce((a, b) => a + b.score, 0);
+        let sumArrows = relevantTopics.reduce((a, b) => a + b.arrows, 0);
+        let count = relevantTopics.length;
+
+        // Penalización evaluaciones vacías
+        if (isContinuous) {
+            for (let e = 1; e <= targetEval; e++) {
+                if (!allTopics.some(t => t.eval === e)) count++; 
+            }
+        } else {
+            if (count === 0) return null;
+        }
+
+        if (count === 0) return null;
+
+        const avgScore = sumScores / count;
+        const avgArrows = sumArrows / count;
+
+        let penalty = 0;
+        if (avgNeg <= avgArrows) {
+            penalty = avgNeg * 0.25;
+        } else {
+            penalty = avgArrows * 0.25;
+            penalty += ((avgNeg - avgArrows) * 0.1);
+        }
+
+        let currentScore = avgScore - penalty;
+        if (avgNeg <= 0.001) currentScore += (avgPos * 0.1);
+
+        return Math.max(0, Math.min(10, currentScore));
+    }
+
+    function displayResult(rawId, finalId, infoId, score, avgPos, avgNeg) {
+        if (score === null) {
+            document.getElementById(rawId).innerText = "-";
+            document.getElementById(finalId).innerText = "-";
+            document.getElementById(infoId).innerText = "";
+            return;
+        }
+        document.getElementById(rawId).innerText = score.toFixed(2);
+        const rounded = applyCustomRounding(score, avgPos, avgNeg);
+        
+        document.getElementById(finalId).innerText = rounded.val;
+        const infoEl = document.getElementById(infoId);
+        infoEl.innerText = rounded.desc;
+        infoEl.className = 'rounding-info';
+        if(rounded.type === 'up') infoEl.classList.add('rounding-up');
+        if(rounded.type === 'down') infoEl.classList.add('rounding-down');
+        if(rounded.type === 'std') infoEl.classList.add('rounding-std');
+    }
+
+    // Inicializar al cargar
+    window.onload = function() {
+        // Intentar cargar de localStorage
+        const savedData = localStorage.getItem(STORAGE_KEY);
+        if (savedData) {
+            try {
+                loadState(JSON.parse(savedData));
+            } catch (e) {
+                console.error("Error cargando datos guardados", e);
+                addTopic();
+            }
+        } else {
+            addTopic();
+        }
+    };
+
+</script>
+
+</body>
+</html>
